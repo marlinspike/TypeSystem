@@ -3,10 +3,10 @@ name: CI
 # Lean on purpose: everything that runs on GitHub for a pull request totals a
 # few minutes. One job, cached dependencies, no service containers: install,
 # lint, typecheck, build and the suite, whose Postgres, Redis and KMS tests
-# skip without those services. Everything else runs locally: `npm run
-# check:full` with Postgres and Redis (the database-backed tests, the demos,
-# the MCP smoke and conformance runs, the load test) and `npm run mutation`.
-# Mutation and Release are workflows started by hand only. A change touching
+# skip without those services. The full gate, `npm run check:full` with
+# Postgres and Redis, runs in full.yml after every push to main and nightly,
+# not on pull requests. Mutation and Release are workflows started by hand
+# only. A change touching
 # only docs/, README.md, llms.txt, or package READMEs skips CI.
 on:
   pull_request:

@@ -455,8 +455,9 @@ document that gap rather than close it in this pass.
 - CI (`.github/workflows/ci.yml`) is one lean job on every pull request:
   lint, typecheck, build and the suite, with the database-backed tests
   skipping. Those tests, the demos, the MCP smoke and conformance runs
-  and the load test run locally with `npm run check:full` against
-  Postgres and Redis. Mutation testing and releases are not hooked up:
+  and the load test run with `npm run check:full` against Postgres and
+  Redis, locally and in the Full gate workflow after every push to main
+  and nightly. Mutation testing and releases are not hooked up:
   they run locally or are started by hand.
 - A latency/throughput benchmark (`npm run benchmark`) for
   `SemanticRuntime` operations against both the in-memory and

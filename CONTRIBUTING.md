@@ -53,7 +53,9 @@ CI (`.github/workflows/ci.yml`) is deliberately lean: one job of lint,
 typecheck, build and the suite, with no databases. Before opening a PR,
 run `npm run check:full` with `DATABASE_URL` and `REDIS_URL` set: it adds
 the database-backed tests, the demos, the MCP smoke and conformance runs
-and the load test, none of which run on GitHub. The quick gate:
+and the load test. On GitHub the same gate runs only after a push to main
+and nightly (`.github/workflows/full.yml`), so a pull request does not wait
+on it. The quick gate:
 
 ```bash
 npm run build && npm test && npm run lint && npm run typecheck
@@ -77,9 +79,9 @@ npm run mutation -- --only <id,...> --allow-dirty
 ```
 
 Postgres/Redis-backed tests **skip cleanly** without `DATABASE_URL` /
-`REDIS_URL`. To run them locally, point those at a real instance; CI runs a
-second job with Postgres and Redis service containers plus the multi-process
-`npm run load-test`.
+`REDIS_URL`. To run them locally, point those at a real instance. The Full
+gate workflow runs them with Postgres and Redis service containers, plus the
+multi-process `npm run load-test`, after every push to main and nightly.
 
 ## Changesets
 
