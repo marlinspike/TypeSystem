@@ -1,21 +1,21 @@
 {
   "format": "typesys.app.lock/1",
-  "spec": "55da4f8a6e4352e099d2155cf403036cf77ef7141a0aa1a18b6dcc31a64b04c7",
+  "spec": "0d61f768050efe304dc509557ec9cf788ec1098cee0bdf6e8fa2129daae7de96",
   "files": {
     "server.ts": "4cabbe27c7587ab54639f7ac27e057f6a022a8b7eb49f8130773d72d3f2243a9",
     "index.html": "02692be9e62493179d693f806ea6a0feb458822caa9ead924085f64c8084535a",
     "src/generated/model.ts": "6127b259e015ebc6d45140445c6b193c2f03aae3b1e8a7eb6e018d07fa1740b5",
-    "src/generated/contracts.ts": "3713ed746d1e08ad78737728d2e7eead527831951af5d2d6d0ba31ba1374a544",
+    "src/generated/contracts.ts": "5239fc09518a486fcf42ee2f4530ea79a19e353b55c871fb95b882ed3b3f5650",
     "src/generated/contract.ts": "647de05f1ce0c4fe03e38e1743288929dd93a5ba738f8e6efd5f95c7d1a61dbb",
     "contract.json": "845f5225c91dbeb29dece47db4ae38683a37681169d5dd80c2dd5d191e925293",
-    "src/generated/contracts-check.ts": "a749d05168d9d61b66f7604d7aec5451a1508cd9a2125af050dfa15d958236ed",
+    "src/generated/contracts-check.ts": "892623dcec8167962bf36c2e2e96ed80be98bb8235d02df14fb7dd6b34fd765b",
     "src/generated/flows/assess.ts": "e975c61d68421ed490f0b2e23b5da1e5f273fbdbd92fe12df836022ada00df56",
     "src/generated/flows/disposition.ts": "c2a1de1badf1912bfe89e54738ff21c89f944cbe311283747650faa3b77aea62",
-    "src/generated/pages/Command.tsx": "bec741dea6890892fce66bd6b7b158d859ca3f506092801d8c118e1f1356a99e",
-    "src/generated/pages/Excursion.tsx": "ced960f976e7696944c601e417d953c80a4c0f2cae51967ce8075d954c697a0a",
+    "src/generated/pages/Command.tsx": "fb57fb548b01a1d124056feb057ef013ce140cec0460252a03f25a4c81bdf3a5",
+    "src/generated/pages/Excursion.tsx": "e6d38597b9ad66267f7b6c7bd174934f77d30907957cf201de8c71dbd0b30ee6",
     "src/generated/pages/Lots.tsx": "f1c2fb0700191b92814f4fdfd9c87d3f14276be85d7d0e9f8519fc24f57194e7",
-    "src/generated/pages/Shipment.tsx": "e189fc9f02cab1720cc7749eda7958c83bc3dba8a6a18f7011f0a838f5edacf4",
-    "src/generated/app.tsx": "032d18c2b6221255f069b7883ba25035bd1be139c358f1af3a70f4ec94a58e72",
+    "src/generated/pages/Shipment.tsx": "54ed4c26b78155a0516437056008c20e73b3541a97d204bf1e0c0e2b579ff630",
+    "src/generated/app.tsx": "c79cc11386bd51e2a6156a9fec45761e3d260b975795c6430d4f1694da5d5013",
     "src/generated/acceptance.test.ts": "d192c19f346886de0b7fdb643525e00ddb7e90cfa442517d702f5991bef0d2fa"
   }
 }

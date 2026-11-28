@@ -21,7 +21,7 @@ and credentials). The governed model over them is `@typesys/cold-chain`.
 From the repository root, after `npm install` and `npm run build`:
 
 ```sh
-npx typesys app verify examples/apps/cold-chain   # compile, build, run all 18 checks
+npx typesys app verify examples/apps/cold-chain   # compile, build, run all 21 checks
 cd examples/apps/cold-chain && node dist/server.js # starts the three services too
 ```
 

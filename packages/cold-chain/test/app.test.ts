@@ -28,7 +28,7 @@ describe("the cold chain application", () => {
     const r = await verifyApp(APP);
     expect(r.diagnostics.filter((d) => d.severity === "error")).toEqual([]);
     expect(r.ok).toBe(true);
-    expect(r.checks).toHaveLength(18);
+    expect(r.checks).toHaveLength(21);
   }, 300_000);
 });
 

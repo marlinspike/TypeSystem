@@ -19,3 +19,11 @@ export interface GaugeStabilityGaugeProps {
   readonly budgetMinutes: number | undefined;
 }
 export type GaugeStabilityGauge = ComponentType<GaugeStabilityGaugeProps>;
+
+/** `why#Why`: a component shown with these props; any of them may be unknown while data load or when withheld. */
+export interface WhyWhyProps {
+  readonly type: string | undefined;
+  readonly id: string | undefined;
+  readonly inspectors: string | undefined;
+}
+export type WhyWhy = ComponentType<WhyWhyProps>;

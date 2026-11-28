@@ -12,5 +12,6 @@ mountApp({
   design: { system: "meridian", brand: {"name":"Recall Response"} },
   initialState: {},
   // Demonstration sign-in (design.signIn = "presets"): these tokens are already published in app.json.
-  presets: {"logistics":"demo-logistics-token","qa":"demo-qa-token","qa2":"demo-qa2-token","auditor":"demo-auditor-token","carrier":"demo-carrier-token","anonymous":""}
+  presets: {"logistics":"demo-logistics-token","qa":"demo-qa-token","qa2":"demo-qa2-token","auditor":"demo-auditor-token","carrier":"demo-carrier-token","anonymous":""},
+  people: {"logistics":"Dana Whitfield, logistics coordinator","qa":"Dr. Priya Raman, quality assurance pharmacist","qa2":"Dr. Tomasz Brandt, quality assurance pharmacist","auditor":"Sam Ortega, compliance auditor","carrier":"Northline Cold Freight dispatch","anonymous":"Not signed in"}
 });
