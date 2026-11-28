@@ -4,7 +4,7 @@ import path from "node:path";
 import { chromium, type Browser, type Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp, findChromium } from "@typesys/compiler";
-import { ROOT, SURFACES, Stack, preflight, startGuide } from "../src/index.js";
+import { OPERATIONS, QUESTIONS, ROOT, SURFACES, Stack, preflight, startGuide } from "../src/index.js";
 
 /**
  * The whole showcase, started as `npm run showcase` starts it, and driven in
@@ -45,12 +45,22 @@ describe.skipIf(!chrome || process.env.CI !== undefined)("the showcase, launched
     await stack?.stop();
   });
 
-  it("starts every surface and service, and the guide asks the ten questions", async () => {
+  it("starts every surface and service, and the tour walks the ten questions and the operating chapters", async () => {
     await page.goto(url("guide"));
     await expect.poll(() => page.locator(".dot.up").count(), { timeout: 15_000 }).toBeGreaterThanOrEqual(9);
     expect(await page.locator(".dot.down").count()).toBe(0);
     expect(await page.locator("section.q").count()).toBe(10);
+    expect(await page.locator("section.chapter.ops").count()).toBe(OPERATIONS.length);
+    expect(await page.locator("#toc a").count()).toBe(QUESTIONS.length + OPERATIONS.length + 2);
+    // Every step that happens on a surface opens it, on that surface's port.
+    const links = [...QUESTIONS, ...OPERATIONS].flatMap((c) => c.steps.flatMap((s) => (s.link ? [s.link] : [])));
+    const hrefs = await page.locator("a.open").evaluateAll((as) => as.map((a) => (a as unknown as { href: string }).href));
+    expect(hrefs).toEqual(links.map((l) => url(l.surface, l.path)));
     await shoot("guide");
+    // Part two from its heading: the page's scroll padding keeps it clear of the sticky bar.
+    await page.evaluate(() => (globalThis as unknown as { document: { getElementById(id: string): { scrollIntoView(o: object): void } } }).document.getElementById("operate").scrollIntoView({ block: "start", behavior: "instant" }));
+    await shoot("guide-operate");
+    await page.evaluate(() => (globalThis as unknown as { scrollTo(x: number, y: number): void }).scrollTo(0, 0));
   });
 
   it("reads one notice as each caller: the embargo is need-to-know for quality assurance", async () => {
@@ -76,7 +86,10 @@ describe.skipIf(!chrome || process.env.CI !== undefined)("the showcase, launched
     await app.goto(url("coldChain", "/shipments/SH-1042?as=logistics"));
     await expect.poll(() => app.locator("body").innerText(), { timeout: 20_000 }).toMatch(/SH-1042/);
     await expect.poll(() => app.locator("body").innerText(), { timeout: 20_000 }).toMatch(/Lots on board\s+The service could not answer/);
-    if (shots) await app.screenshot({ path: path.join(shots, "cold-chain-outage.png") });
+    if (shots) {
+      await expect.poll(() => app.locator('[aria-busy="true"]').count(), { timeout: 20_000 }).toBe(0);
+      await app.screenshot({ path: path.join(shots, "cold-chain-outage.png"), fullPage: true });
+    }
     await app.close();
     await page.locator("#inv-up").click();
     await expect.poll(() => page.locator("#probe-table").innerText(), { timeout: 15_000 }).toMatch(/lots it carries[\s\S]*200/);
@@ -94,6 +107,19 @@ describe.skipIf(!chrome || process.env.CI !== undefined)("the showcase, launched
     await page.locator("#live-workflow").scrollIntoViewIfNeeded();
     await shoot("guide-workflow");
   });
+
+  it("says, on the application's own page, why a value is withheld and where the rest came from", async () => {
+    const app = await browser.newPage({ viewport: { width: 1360, height: 900 } });
+    await app.goto(url("recall", "/notices/RCL-26-0412?as=logistics"));
+    const why = app.locator('[data-node="notice-why"]');
+    await expect.poll(() => why.innerText(), { timeout: 20_000 }).toMatch(/Withheld from you\s+Health hazard\s+Its classification is above your clearance\./);
+    expect(await why.innerText()).toMatch(/Where it came from\s+Recall exchange/);
+    if (shots) {
+      await expect.poll(() => app.locator('[aria-busy="true"]').count(), { timeout: 20_000 }).toBe(0);
+      await app.screenshot({ path: path.join(shots, "recall-why.png") });
+    }
+    await app.close();
+  }, 60_000);
 
   it("opens the recall application signed in from a link", async () => {
     await page.goto(url("recall", "/?as=qa"));
