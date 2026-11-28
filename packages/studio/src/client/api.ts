@@ -56,6 +56,8 @@ export interface StudioApi extends Transport {
   /** Whose access the caller may explain; refused unless they may inspect. */
   subjects(): Promise<readonly { readonly subjectId: string; readonly label?: string }[]>;
   explainAccess(question: ExplainQuestion, as?: string): Promise<Explanation>;
+  /** The id of one object of a Type the caller may read, for an example; none when they may read none. */
+  exampleId(type: string): Promise<string | undefined>;
   explainWorkflow(name: string, as?: string): Promise<WorkflowExplanation>;
   graph(view: "overview" | "full"): Promise<GraphView>;
   graph(view: "neighborhood", node: string, opts?: { depth?: number; limit?: number }): Promise<GraphView>;
@@ -77,6 +79,7 @@ export function studioApi(token: string | undefined, baseUrl = "/api"): StudioAp
     discover: async (task) => (await call("POST", "/discover", { task, limit: 8 })) as DiscoveryMatch[],
     inspection: async (types) => (await call("GET", `/inspection${types ? `?${types.map((t) => `type=${encodeURIComponent(t)}`).join("&")}` : ""}`)) as ModelInspection,
     subjects: async () => (await call("GET", "/subjects")) as { subjectId: string; label?: string }[],
+    exampleId: async (type) => ((await call("POST", "/query", { type, limit: 1 })) as { items: { objectId: string }[] }).items[0]?.objectId,
     explainAccess: async (question, as) => (await call("POST", "/explain", { question, ...(as ? { as } : {}) })) as Explanation,
     explainWorkflow: async (name, as) => (await call("POST", `/workflows/${encodeURIComponent(name)}/explain`, as ? { as } : {})) as WorkflowExplanation,
     graph: (async (view: string, node?: string, opts: { depth?: number; limit?: number } = {}) => {
