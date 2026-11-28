@@ -154,7 +154,8 @@ describe("signing in to a deployment (ADR-0116)", () => {
     expect(await auth(provider, { serverUrl: `${base}/mcp` })).toBe("REDIRECT");
     expect(redirected?.origin + redirected!.pathname).toBe(`${idp.issuer}/authorize`);
     // RFC 8707: the token is asked for this server, which is what its audience is checked against.
-    expect(redirected?.searchParams.get("resource")).toBe(`${base}/`);
+    // The SDK sends the resource exactly as the metadata names it (since 1.32), with no trailing slash added.
+    expect(redirected?.searchParams.get("resource")).toBe(base);
     expect(redirected?.searchParams.get("scope")).toBe("api://typesys/read");
     expect(redirected?.searchParams.get("client_id")).toBe("claude-test");
   });
