@@ -458,6 +458,7 @@ export function appSource(analysis: AppAnalysis): string {
   const design = app.design ?? { system: "meridian" };
   const custom = design.system.includes("#") ? (design.system.split("#") as [string, string]) : undefined;
   const presets = design.signIn === "presets" ? Object.fromEntries(Object.entries(app.callers).map(([k, c]) => [k, c.token])) : undefined;
+  const people = presets ? Object.fromEntries(Object.entries(app.callers).flatMap(([k, c]) => (c.description ? [[k, c.description]] : []))) : undefined;
   const initial = Object.fromEntries(Object.entries(app.state ?? {}).map(([k, s]) => [k, s.default ?? null]));
   const pages = analysis.pages.map(({ page }) => {
     const nav = page.nav ?? !page.path.includes(":");
@@ -480,7 +481,7 @@ mountApp({
 ${pages.join(",\n")}
   ],
   design: { ${designTs.join(", ")} },
-  initialState: ${JSON.stringify(initial)}${presets ? `,\n  // Demonstration sign-in (design.signIn = "presets"): these tokens are already published in app.json.\n  presets: ${JSON.stringify(presets)}` : ""}
+  initialState: ${JSON.stringify(initial)}${presets ? `,\n  // Demonstration sign-in (design.signIn = "presets"): these tokens are already published in app.json.\n  presets: ${JSON.stringify(presets)}` : ""}${people && Object.keys(people).length ? `,\n  people: ${JSON.stringify(people)}` : ""}
 });
 `;
 }

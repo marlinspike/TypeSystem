@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { createClient, httpCall, httpTransport, httpWorkflows, type Client, type ModelShape, type WorkflowsClient } from "@typesys/sdk";
+import { createClient, httpCall, httpTransport, httpWorkflows, type Client, type HttpCall, type ModelShape, type WorkflowsClient } from "@typesys/sdk";
 
 /** The signed-in caller, as the API's `/me` describes them. Presentation only: the runtime decides every value. */
 export interface Me {
@@ -37,6 +37,8 @@ export class Invalidation {
 export interface AppRuntime {
   readonly client: Client<ModelShape>;
   readonly workflows: WorkflowsClient;
+  /** The application's API as the caller, for what the typed client has no method for (`POST /explain`). */
+  readonly api: HttpCall;
   readonly token: string;
   readonly me: Me | undefined;
   readonly signIn: (token: string) => void;
@@ -89,18 +91,19 @@ export function AppRuntimeProvider(props: { readonly baseUrl?: string; readonly 
 
   const client = useMemo(() => createClient<ModelShape>(httpTransport({ baseUrl, ...(token ? { token } : {}) })), [baseUrl, token]);
   const workflows = useMemo(() => httpWorkflows({ baseUrl, ...(token ? { token } : {}) }), [baseUrl, token]);
+  const api = useMemo(() => httpCall({ baseUrl, ...(token ? { token } : {}) }), [baseUrl, token]);
 
   useEffect(() => {
     let live = true;
     setMe(undefined);
-    httpCall({ baseUrl, ...(token ? { token } : {}) })("GET", "/me").then(
+    api("GET", "/me").then(
       (m) => live && setMe(m as Me),
       () => live && setMe(undefined)
     );
     return () => {
       live = false;
     };
-  }, [baseUrl, token]);
+  }, [api]);
 
   const signIn = useCallback(
     (t: string) => {
@@ -128,8 +131,8 @@ export function AppRuntimeProvider(props: { readonly baseUrl?: string; readonly 
   const setState = useCallback((name: string, value: unknown) => setStateMap((s) => ({ ...s, [name]: value })), []);
 
   const runtime = useMemo<AppRuntime>(
-    () => ({ client, workflows, token, me, signIn, invalidation, notices, notify, dismiss, state, setState }),
-    [client, workflows, token, me, signIn, invalidation, notices, notify, dismiss, state, setState]
+    () => ({ client, workflows, api, token, me, signIn, invalidation, notices, notify, dismiss, state, setState }),
+    [client, workflows, api, token, me, signIn, invalidation, notices, notify, dismiss, state, setState]
   );
   return <RuntimeContext.Provider value={runtime}>{props.children}</RuntimeContext.Provider>;
 }
