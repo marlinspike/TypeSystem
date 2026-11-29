@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { COVERAGE, QUESTIONS, ROOT, STAGES, SURFACES, coverageMarkdown } from "../src/index.js";
+import { COVERAGE, OPERATIONS, QUESTIONS, ROOT, STAGES, SURFACES, coverageMarkdown } from "../src/index.js";
 
 /** Every source file of the servers whose tools the catalog names. Tool names are written whole or as the reserved prefix plus the rest. */
 const toolSources = ["packages/mcp-server/src", "packages/compiler/src", "packages/onboard/src"]
@@ -9,21 +9,31 @@ const toolSources = ["packages/mcp-server/src", "packages/compiler/src", "packag
   .join("\n");
 
 describe("the showcase catalog", () => {
-  it("asks the ten questions, each answered on a surface, from a terminal and over MCP", () => {
+  it("asks the ten questions, each walked on a surface, from a terminal and over MCP", () => {
     expect(QUESTIONS.map((q) => q.id)).toEqual(["systems", "objects", "relationships", "identity", "provenance", "consumers", "workflow", "failure", "evolve", "regressions"]);
     for (const q of QUESTIONS) {
-      expect(q.links.length, q.id).toBeGreaterThan(0);
+      expect(q.steps.length, q.id).toBeGreaterThan(1);
+      expect(q.steps.some((s) => s.link), `${q.id} opens a surface`).toBe(true);
       expect(q.cli.length, q.id).toBeGreaterThan(0);
       expect(q.mcp.length, q.id).toBeGreaterThan(0);
-      for (const l of q.links) {
-        expect(SURFACES[l.surface], `${q.id} ${l.surface}`).toBeDefined();
-        expect(l.path.startsWith("/"), `${q.id} ${l.path}`).toBe(true);
-      }
+    }
+    for (const l of [...QUESTIONS, ...OPERATIONS].flatMap((c) => c.steps.flatMap((s) => (s.link ? [s.link] : [])))) {
+      expect(SURFACES[l.surface], l.label).toBeDefined();
+      expect(l.path.startsWith("/"), l.path).toBe(true);
     }
   });
 
+  it("gives every operation without a page its commands", () => {
+    expect(new Set([...QUESTIONS, ...OPERATIONS].map((c) => c.id)).size).toBe(QUESTIONS.length + OPERATIONS.length);
+    for (const o of OPERATIONS) expect(o.steps.flatMap((s) => s.run ?? []).length, o.id).toBeGreaterThan(0);
+  });
+
+  it("says nothing with an em dash", () => {
+    expect(JSON.stringify([QUESTIONS, OPERATIONS, COVERAGE])).not.toMatch(/\u2014/);
+  });
+
   it("names only files that exist", () => {
-    const named = [...QUESTIONS.flatMap((q) => q.sources), ...STAGES.map((s) => s.evidence)];
+    const named = [...QUESTIONS.flatMap((q) => q.sources), ...OPERATIONS.flatMap((o) => o.sources), ...STAGES.map((s) => s.evidence)];
     expect(named.filter((f) => !existsSync(path.join(ROOT, f)))).toEqual([]);
   });
 
@@ -36,10 +46,10 @@ describe("the showcase catalog", () => {
     expect(missing).toEqual([]);
   });
 
-  it("walks stages A to F, and every capability row answers a question", () => {
+  it("walks stages A to F, and every capability row names a chapter", () => {
     expect(STAGES.map((s) => s.id)).toEqual(["A", "B", "C", "D", "E", "F"]);
-    const ids = new Set(QUESTIONS.map((q) => q.id));
-    for (const c of COVERAGE) if (c.question) expect(ids.has(c.question), c.feature).toBe(true);
+    const ids = new Set([...QUESTIONS, ...OPERATIONS].map((c) => c.id));
+    for (const c of COVERAGE) expect(ids.has(c.chapter), c.feature).toBe(true);
   });
 
   it("matches docs/showcase/coverage.md (regenerate with `npm run showcase -- coverage --write`)", () => {

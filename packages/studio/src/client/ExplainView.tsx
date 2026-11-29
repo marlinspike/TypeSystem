@@ -102,6 +102,20 @@ export function ExplainView(props: { readonly api: StudioApi; readonly model: Mo
   }, [workflow, workflows]);
 
   const typeDesc = model.types.find((t) => t.name === type);
+  // An example from this model, not another domain's: the first object of the Type the caller may read.
+  const [example, setExample] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    setExample(undefined);
+    if (type)
+      api.exampleId(type).then(
+        (x) => live && setExample(x),
+        () => undefined
+      );
+    return () => {
+      live = false;
+    };
+  }, [api, type]);
 
   const run = async () => {
     setBusy(true);
@@ -160,7 +174,7 @@ export function ExplainView(props: { readonly api: StudioApi; readonly model: Mo
             </div>
             <div className="field">
               <label htmlFor="explain-id">Object id</label>
-              <input id="explain-id" value={id} onChange={(e) => setId(e.target.value)} placeholder="e.g. AF86-0147" />
+              <input id="explain-id" value={id} onChange={(e) => setId(e.target.value)} placeholder={example ? `e.g. ${example}` : "An object id"} />
             </div>
           </>
         )}

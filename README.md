@@ -648,25 +648,35 @@ it also works straight after a `git pull`; from a fresh clone that takes
 about fifteen seconds. If a port is busy, it says which. Ctrl-C stops
 everything it started.
 
-**A five-minute tour.** Open http://127.0.0.1:4300 and read down the page.
+**A five-minute tour.** Open http://127.0.0.1:4300. The guide is a tour in
+chapters, with the contents down the left.
 
 1. The cards at the top are the running surfaces; a green dot means it is
-   up. Click any card to open it in a new tab.
-2. Each of the ten questions has a short answer and **See it** links. A
-   link opens the surface already signed in as the person who shows the
-   answer (the coordinator, a pharmacist, the auditor). In any
-   application, the buttons at the top right switch person, so you can
-   reload the same page as someone else and watch what disappears.
-3. Under question 4, pick a record and press **Read as everyone**: one row
-   per person, with the fields they got or the reason they were refused.
-4. Under question 7, press **Run the recall response**. It plays the
-   whole approval workflow through the API, including the attempts that
-   are refused. A notice can be answered once, so press **Reset
-   everything** (under question 8) before running it again.
-5. Under question 8, press **Stop the pharmacy inventory**, then open
-   *A shipment with one system down*. Press **Start it again** when done.
-6. **From a terminal** and **Over MCP** under each question give the same
-   answer without a browser; run the commands from the repository root.
+   up, and the pill at the top right counts everything running.
+2. Each of the ten chapters in part one answers one question in a few
+   numbered steps. A step's **Open** button starts the surface in a new tab,
+   already signed in as the person the step is about (the coordinator, a
+   pharmacist, the auditor). In any application, the buttons at the top
+   right switch person, so you can reload the same page as someone else and
+   watch what disappears.
+3. The shipment, excursion and notice pages have a **Why you see this**
+   panel: the decision for the signed-in person, each value withheld and the
+   control that withheld it, where every returned value came from, and, for
+   an inspector, the recent decisions in the audit log.
+4. In chapter 4, pick a record and press **Read as everyone**: one row per
+   person, with the fields they got or the reason they were refused.
+5. In chapter 7, press **Run the recall response**. It plays the whole
+   approval workflow through the API, including the attempts that are
+   refused. A notice can be answered once, so press **Reset everything**
+   (in chapter 8) before running it again.
+6. In chapter 8, press **Stop the pharmacy inventory**, then open the
+   shipment from step 2. Press **Start it again** when done.
+7. Part two, **Operate it**, covers what has no page: the verifiable audit
+   trail, deployments and upgrade checks, sign-in through your identity
+   provider, field encryption with a KMS, domain packs, onboarding and
+   drafting from words. Each is a short runbook of commands, run as written.
+   **Without a browser**, under each chapter of part one, gives the terminal
+   command and MCP tool that answer the same question.
 
 To call an application's API yourself, send one of the demonstration
 tokens as `Authorization: Bearer <token>` (no token means not signed in):
@@ -692,15 +702,16 @@ application, and a simulated model endpoint. Every surface reads the same
 services, so a lot one application quarantines is quarantined in the other
 and in Studio, and stopping a service is an outage for all of them.
 
-The guide is organized around ten questions an engineer asks of a system
-they did not build: what is connected, what the objects and capabilities
-are, how they relate across systems, what each identity may see and do,
-where each value came from, how applications and Claude Code use it, how a
+Part one of the tour walks ten questions an engineer asks of a system they
+did not build: what is connected, what the objects and capabilities are,
+how they relate across systems, what each identity may see and do, where
+each value came from, how applications and Claude Code use it, how a
 governed workflow runs, what happens when a source fails, what a change to
 a definition or policy does, and how regressions and security consequences
-are caught. Each question links to the running view that answers it,
-already signed in as the right person, and gives the `typesys` command and
-MCP tool that answer it without a browser.
+are caught. Each step opens the running view it is about, already signed in
+as the right person, and each chapter gives the `typesys` command and MCP
+tool that answer it without a browser. Part two gives the operator's
+commands for everything that has no page.
 
 ![The showcase guide](docs/images/showcase/guide.png)
 
@@ -724,6 +735,22 @@ the API:
 | QA pharmacist | signs it off | run completed: L-7701 and L-7731 quarantined, 2,700 doses and shipment SH-1042 filed with the exchange, signed off by Dr. Priya Raman |
 
 ![The workflow walk](docs/images/showcase/guide-workflow.png)
+
+Inside the applications, **Why you see this** is the runtime's own
+explanation (ADR-0089) of the signed-in person's access, next to the data.
+The coordinator reading the public notice RCL-26-0412 is told that the
+health hazard is withheld because its classification is above her
+clearance, and that every other value came from the recall exchange's
+record; before anyone responds, it also says the response fields have no
+value yet. The audit log is shown to quality assurance and the auditor, who
+inspect:
+
+![Why you see this, as the coordinator](docs/images/showcase/recall-why.png)
+
+The operating chapters are runbooks; every command in them runs from the
+repository root:
+
+![An operating chapter](docs/images/showcase/guide-operate.png)
 
 With the pharmacy inventory stopped, Cold Chain Command's shipment page
 keeps everything the tracker and the sensor hub answered and says, in the
@@ -1258,19 +1285,19 @@ quality assurance sees contract prices or the value at risk, an auditor
 reads everything else and changes nothing, and a carrier's dispatcher sees
 only their own freight.
 
-![A shipment as the pharmacist: details with source links, the temperature trace, the excursion timeline, the relationship graph and the lots on board with unit cost](docs/images/4.0/cold-chain-shipment.png)
+![A shipment as the pharmacist: details with source links, the temperature trace, the excursion timeline, the relationship graph, the lots on board with unit cost, and why you see this with the record it came from and recent decisions](docs/images/4.0/cold-chain-shipment.png)
 
 It is compiled from one `app.json` (four pages, two workflows) and four
 handwritten extensions: the stability rule, the value at risk, a gauge
 component and the stand-in model. Those 87 lines are 9.7% of the
-application's code by characters. It passes 18 of 18 acceptance checks, 14
-through the API and 4 in Chromium, and its browser test drives the whole
+application's code by characters. It passes 21 of 21 acceptance checks, 14
+through the API and 7 in Chromium, and its browser test drives the whole
 path from assessment to quarantine. The model in the example is a
 deterministic stand-in, so the example runs without a provider; pointing
 `typesys.llm.json` at a real model is a configuration change.
 
 ```bash
-npx typesys app verify examples/apps/cold-chain   # compile, build, run all 18 checks
+npx typesys app verify examples/apps/cold-chain   # compile, build, run all 21 checks
 cd examples/apps/cold-chain && node dist/server.js # http://127.0.0.1:4700, sign in with demo-qa-token
 ```
 
@@ -1755,7 +1782,7 @@ npx typesys deploy check deployments/airforce.deployment.json examples/upgrades/
 npm run mcp:http      # MCP at http://localhost:3939/mcp, Authorization: Bearer demo-maintainer-token
 npm run studio        # http://localhost:4400: the semantic workbench: model, explain, graph, impact
 npm run impact:demo   # what releasing readinessStatus to viewers would expose
-npx typesys app verify examples/apps/cold-chain   # compile, build and run Cold Chain's 18 checks
+npx typesys app verify examples/apps/cold-chain   # compile, build and run Cold Chain's 21 checks
 npm run draft:demo    # draft a mission from a brief and verify it (10 checks)
 ```
 
@@ -1792,7 +1819,7 @@ squadron readiness app built with and without TypeSys).
 | Access surfaces | `http` (REST API), `mcp-server`, `sdk`, `react`, `workflow` |
 | Applications | `compiler` (the `typesys.app/1` checker, code generator, verifier, semantic diff and mission migration), `ui` (React components for tables, detail, charts, timelines, graphs, maps, forms, approvals, runs, an assistant and provenance, with a separate design system), `app` (three-valued expressions, flow helpers and the server compiled applications run on) |
 | Models and agents | `llm` (provider-agnostic models behind two protocols, release to model audiences), `onboard` (a governed model proposed from source metadata, and `typesys init --from postgres` writing a deployment), `engineer` (missions drafted, scaffolded and verified) |
-| Showcase | `showcase` (`npm run showcase`: starts every service and surface over shared services, the ten-question guide, the simulated model endpoint, and `models` for model configurations) |
+| Showcase | `showcase` (`npm run showcase`: starts every service and surface over shared services, the guided tour, the simulated model endpoint, and `models` for model configurations) |
 | Tooling | `cli` (YAML authoring, `typesys pack build`, code generation, and the `typesys app`, `deploy`, `onboard` and `engineer` commands), `devkit` (discovery, query validation, contract diff, the dependency graph, task-aware context, change impact and link probes), `packs` (signed, versioned domain packages), `studio` (the semantic workbench: model, explanations, dependency graph and change impact in a browser) |
 | Examples | `deployments/` (six deployments the generic server runs, one with durable state) and `examples/upgrades/` (three upgrades to check), `domain-airforce`, `domain-hospital`, `demo-web`, `mission-readiness`, `sortie-readiness`, `cold-chain` (with `examples/apps/cold-chain`, an application compiled over three services, and `examples/apps/recall-response` over four), `examples/services` (seven independent services TypeSys reads over HTTP) |
 | Evaluation | `evaluation` (harness comparing building with and without TypeSys, judged by hidden checks) |

@@ -4,6 +4,7 @@ import { Actions, Assistant, Chart, Detail, Frame, Grid, PageHeader, Provenance,
 import type { AppModel } from "../model.js";
 import * as x_gauge from "../../extensions/gauge.js";
 import * as x_stability from "../../extensions/stability.js";
+import * as x_why from "../../extensions/why.js";
 
 /** Reads through the client typed by the application's model. */
 const useRead = typedRead<AppModel>();
@@ -55,6 +56,9 @@ export function Excursion({ params }: { readonly params: Readonly<Record<string,
         </Stack>
         <Chart id={"excursion-chart"} title={"Shipment temperature"} span={8} data={readings} chart={"area"} x={"at"} y={["temperatureC"]} band={{ from: toNumber(2), to: toNumber(8), label: "2–8 °C" }} format={"temperature"} />
         <Provenance id={"peak-provenance"} title={"Where the peak came from"} span={4} data={excursion} type={"coldchain.Excursion"} property={"peakC"} />
+        <Frame id={"excursion-why"} title={"Why you see this"} span={12} kind={"custom"}>
+          <x_why.Why type={"coldchain.Excursion"} id={params?.id} inspectors={"quality assurance and the compliance auditor"} />
+        </Frame>
       </Grid>
     </>
   );

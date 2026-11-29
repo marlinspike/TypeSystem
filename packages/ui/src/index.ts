@@ -10,3 +10,4 @@ export * from "./components/table.js";
 export * from "./components/views.js";
 export * from "./components/spatial.js";
 export * from "./components/workflow.js";
+export * from "./components/explain.js";

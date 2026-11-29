@@ -16,5 +16,6 @@ mountApp({
   design: { system: "meridian", brand: {"name":"Cold Chain Command"} },
   initialState: {},
   // Demonstration sign-in (design.signIn = "presets"): these tokens are already published in app.json.
-  presets: {"logistics":"demo-logistics-token","qa":"demo-qa-token","auditor":"demo-auditor-token","carrier":"demo-carrier-token","anonymous":""}
+  presets: {"logistics":"demo-logistics-token","qa":"demo-qa-token","auditor":"demo-auditor-token","carrier":"demo-carrier-token","anonymous":""},
+  people: {"logistics":"Dana Whitfield, logistics coordinator","qa":"Dr. Priya Raman, quality assurance pharmacist","auditor":"Sam Ortega, compliance auditor","carrier":"Northline Cold Freight dispatch","anonymous":"Not signed in"}
 });

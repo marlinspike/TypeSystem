@@ -37,6 +37,13 @@ export function Command(_props: { readonly params: Readonly<Record<string, strin
         <Metric id={"open-excursions-count"} span={3} label={"Open excursions"} value={$.count(openExcursions.value)} tone={$.cond($.gt($.count(openExcursions.value), 0), "bad", "good")} caption={"outside 2–8 °C"} pending={[openExcursions]} />
         <Metric id={"doses-at-risk"} span={3} label={"Doses at risk"} value={$.sum(atRisk.value, "doses")} format={"integer"} tone={"warn"} caption={$.concat($.count(atRisk.value), " lots on affected shipments")} pending={[atRisk]} />
         <Metric id={"value-at-risk"} span={3} label={"Value at risk"} value={x_risk.valueAtRisk({ lots: atRisk.value })} format={"currency"} caption={"contract price, quality assurance only"} pending={[atRisk]} />
+        <Table id={"open-excursions"} title={"Open excursions"} span={7} data={openExcursions} columns={[{"field":"$id","label":"Excursion"},{"field":"shipmentId","label":"Shipment"},{"field":"severity","format":"badge","tone":{"minor":"info","major":"warn","critical":"bad"}},{"field":"peakC","label":"Peak","format":"temperature"},{"field":"minutesOut","label":"Outside range","format":"duration-minutes"},{"field":"startedAt","label":"Started","format":"relative-time"}]} rowActions={[
+          { label: "Review", onClick: (row) =>
+            fx.guard(async () => {
+              fx.navigate("Excursion", { id: need(row?.$id, "$row.$id") });
+            }) }
+        ]} empty={"No shipment is outside its range."} />
+        <Approvals id={"approvals"} title={"Waiting for your sign-off"} span={5} flows={["coldchain.DispositionExcursion"]} invalidates={{"coldchain.DispositionExcursion":["coldchain.Excursion","coldchain.Lot","coldchain.Reading","coldchain.Shipment"]}} titles={{"coldchain.DispositionExcursion":"Excursion disposition"}} />
         <MapView id={"shipment-map"} title={"Shipments"} span={8} data={shipments} points={(shipments.value ?? []).map((item, i) => ({ id: keyOf(item, i), lat: toNumber(at(item, "lat")), lon: toNumber(at(item, "lon")), label: toText($.concat(item?.$id, " to ", item?.destination)), tone: $.cond($.inList(item?.$id, $.pluck(openExcursions.value, "shipmentId")), "bad", $.cond($.eq(item?.status, "held"), "warn", "good")) }))} selected={state.selected ?? null} onSelect={(id) => fx.set("selected", id)} />
         <Section id={"selection"} title={"Selected shipment"} span={4}>
           {$.holds($.not($.exists(state?.selected))) ? (
@@ -54,13 +61,6 @@ export function Command(_props: { readonly params: Readonly<Record<string, strin
           ]} />
           ) : null}
         </Section>
-        <Table id={"open-excursions"} title={"Open excursions"} span={7} data={openExcursions} columns={[{"field":"$id","label":"Excursion"},{"field":"shipmentId","label":"Shipment"},{"field":"severity","format":"badge","tone":{"minor":"info","major":"warn","critical":"bad"}},{"field":"peakC","label":"Peak","format":"temperature"},{"field":"minutesOut","label":"Outside range","format":"duration-minutes"},{"field":"startedAt","label":"Started","format":"relative-time"}]} rowActions={[
-          { label: "Review", onClick: (row) =>
-            fx.guard(async () => {
-              fx.navigate("Excursion", { id: need(row?.$id, "$row.$id") });
-            }) }
-        ]} empty={"No shipment is outside its range."} />
-        <Approvals id={"approvals"} title={"Waiting for your sign-off"} span={5} flows={["coldchain.DispositionExcursion"]} invalidates={{"coldchain.DispositionExcursion":["coldchain.Excursion","coldchain.Lot","coldchain.Reading","coldchain.Shipment"]}} titles={{"coldchain.DispositionExcursion":"Excursion disposition"}} />
         <Table id={"shipments-table"} title={"Shipments"} span={12} data={shipments} columns={[{"field":"$id","label":"Shipment"},{"field":"origin"},{"field":"destination"},{"field":"carrier"},{"field":"status","format":"badge","tone":{"in-transit":"info","delivered":"good","held":"warn"}},{"field":"departedAt","label":"Departed","format":"relative-time"},{"field":"eta","label":"ETA","format":"relative-time"}]} onSelect={(row) =>
           fx.guard(async () => {
             fx.navigate("Shipment", { id: need(row?.$id, "$row.$id") });

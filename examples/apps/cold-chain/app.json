@@ -581,6 +581,70 @@
             "caption": "contract price, quality assurance only"
           },
           {
+            "kind": "table",
+            "id": "open-excursions",
+            "title": "Open excursions",
+            "span": 7,
+            "data": "openExcursions",
+            "columns": [
+              {
+                "field": "$id",
+                "label": "Excursion"
+              },
+              {
+                "field": "shipmentId",
+                "label": "Shipment"
+              },
+              {
+                "field": "severity",
+                "format": "badge",
+                "tone": {
+                  "minor": "info",
+                  "major": "warn",
+                  "critical": "bad"
+                }
+              },
+              {
+                "field": "peakC",
+                "label": "Peak",
+                "format": "temperature"
+              },
+              {
+                "field": "minutesOut",
+                "label": "Outside range",
+                "format": "duration-minutes"
+              },
+              {
+                "field": "startedAt",
+                "label": "Started",
+                "format": "relative-time"
+              }
+            ],
+            "rowActions": [
+              {
+                "label": "Review",
+                "do": [
+                  {
+                    "navigate": "Excursion",
+                    "params": {
+                      "id": "$row.$id"
+                    }
+                  }
+                ]
+              }
+            ],
+            "empty": "No shipment is outside its range."
+          },
+          {
+            "kind": "approvals",
+            "id": "approvals",
+            "title": "Waiting for your sign-off",
+            "span": 5,
+            "flows": [
+              "disposition"
+            ]
+          },
+          {
             "kind": "map",
             "id": "shipment-map",
             "title": "Shipments",
@@ -694,70 +758,6 @@
           },
           {
             "kind": "table",
-            "id": "open-excursions",
-            "title": "Open excursions",
-            "span": 7,
-            "data": "openExcursions",
-            "columns": [
-              {
-                "field": "$id",
-                "label": "Excursion"
-              },
-              {
-                "field": "shipmentId",
-                "label": "Shipment"
-              },
-              {
-                "field": "severity",
-                "format": "badge",
-                "tone": {
-                  "minor": "info",
-                  "major": "warn",
-                  "critical": "bad"
-                }
-              },
-              {
-                "field": "peakC",
-                "label": "Peak",
-                "format": "temperature"
-              },
-              {
-                "field": "minutesOut",
-                "label": "Outside range",
-                "format": "duration-minutes"
-              },
-              {
-                "field": "startedAt",
-                "label": "Started",
-                "format": "relative-time"
-              }
-            ],
-            "rowActions": [
-              {
-                "label": "Review",
-                "do": [
-                  {
-                    "navigate": "Excursion",
-                    "params": {
-                      "id": "$row.$id"
-                    }
-                  }
-                ]
-              }
-            ],
-            "empty": "No shipment is outside its range."
-          },
-          {
-            "kind": "approvals",
-            "id": "approvals",
-            "title": "Waiting for your sign-off",
-            "span": 5,
-            "flows": [
-              "disposition"
-            ]
-          },
-          {
-            "kind": "table",
             "id": "shipments-table",
             "title": "Shipments",
             "span": 12,
@@ -818,6 +818,17 @@
             "type": "string"
           },
           "objectOf": "coldchain.Shipment"
+        }
+      },
+      "state": {
+        "lot": {
+          "schema": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "default": null
         }
       },
       "data": {
@@ -968,7 +979,7 @@
             "kind": "table",
             "id": "shipment-lots",
             "title": "Lots on board",
-            "span": 12,
+            "span": 8,
             "data": "shipmentLots",
             "columns": [
               {
@@ -1001,7 +1012,44 @@
                 "format": "date"
               }
             ],
-            "empty": "No lots are recorded on this shipment."
+            "empty": "No lots are recorded on this shipment.",
+            "select": "lot"
+          },
+          {
+            "kind": "custom",
+            "id": "shipment-why",
+            "title": "Why you see this",
+            "span": 4,
+            "component": "why#Why",
+            "props": {
+              "type": {
+                "if": [
+                  {
+                    "exists": "$state.lot"
+                  },
+                  "coldchain.Lot",
+                  "coldchain.Shipment"
+                ]
+              },
+              "id": {
+                "coalesce": [
+                  "$state.lot",
+                  "$params.id"
+                ]
+              },
+              "inspectors": "quality assurance and the compliance auditor"
+            },
+            "propTypes": {
+              "type": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "inspectors": {
+                "type": "string"
+              }
+            }
           }
         ]
       }
@@ -1208,6 +1256,29 @@
             "span": 4,
             "data": "excursion",
             "property": "peakC"
+          },
+          {
+            "kind": "custom",
+            "id": "excursion-why",
+            "title": "Why you see this",
+            "span": 12,
+            "component": "why#Why",
+            "props": {
+              "type": "coldchain.Excursion",
+              "id": "$params.id",
+              "inspectors": "quality assurance and the compliance auditor"
+            },
+            "propTypes": {
+              "type": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "inspectors": {
+                "type": "string"
+              }
+            }
           }
         ]
       }
@@ -1648,6 +1719,61 @@
         "assessment",
         "stability-gauge",
         "excursion-chart"
+      ]
+    },
+    {
+      "id": "shipment-page-explains-access",
+      "kind": "screen",
+      "as": "qa",
+      "page": "Shipment",
+      "params": {
+        "id": "SH-1042"
+      },
+      "visible": [
+        "shipment-why"
+      ],
+      "text": [
+        "Where it came from",
+        "Recent decisions",
+        "Allowed"
+      ],
+      "absentText": [
+        "shown to an inspector"
+      ]
+    },
+    {
+      "id": "carrier-told-why-refused",
+      "kind": "screen",
+      "as": "carrier",
+      "page": "Shipment",
+      "params": {
+        "id": "SH-1046"
+      },
+      "visible": [
+        "shipment-why"
+      ],
+      "text": [
+        "You may not read this shipment.",
+        "Why you were refused",
+        "shown to an inspector"
+      ],
+      "absentText": [
+        "Where it came from"
+      ]
+    },
+    {
+      "id": "excursion-page-explains-access",
+      "kind": "screen",
+      "as": "logistics",
+      "page": "Excursion",
+      "params": {
+        "id": "EX-301"
+      },
+      "visible": [
+        "excursion-why"
+      ],
+      "text": [
+        "Where it came from"
       ]
     }
   ]

@@ -29,10 +29,35 @@ export interface AppOptions {
    * deployment signs in through its identity provider.
    */
   readonly presets?: Readonly<Record<string, string>>;
+  /** Who each preset is, from the spec's caller descriptions: `Dr. Priya Raman, quality assurance pharmacist`. */
+  readonly people?: Readonly<Record<string, string>>;
   readonly baseUrl?: string;
 }
 
-function SignIn(props: { readonly presets?: Readonly<Record<string, string>> }) {
+/** A preset's button label: `logistics` reads "Logistics", a short code such as `qa2` reads "QA2". */
+export function presetLabel(name: string): string {
+  return /^[a-z]{1,3}\d*$/i.test(name) ? name.toUpperCase() : humanize(name);
+}
+
+/** Who is signed in, in words: the person a preset describes and their role, else the caller name and the roles that add something. */
+export function whoIs(name: string | undefined, me: { readonly subjectId: string; readonly roles: readonly string[] }, people?: Readonly<Record<string, string>>): { readonly name: string; readonly role: string } {
+  const described = name ? people?.[name] : undefined;
+  if (described) {
+    const at = described.indexOf(", ");
+    if (at > 0) return { name: described.slice(0, at), role: described.slice(at + 2) };
+  }
+  const shown = described ?? (name ? presetLabel(name) : me.subjectId);
+  const roles = me.roles.filter((r) => r.toLowerCase() !== name?.toLowerCase() && !shown.toLowerCase().includes(r.toLowerCase()));
+  return { name: shown, role: roles.join(", ") || (me.roles.length ? "" : "no roles") };
+}
+
+/** Up to two initials, titles such as "Dr." left out: "Dr. Priya Raman" is "PR". */
+function initials(name: string): string {
+  const words = name.split(/\s+/).filter((w) => w && !/\.$/.test(w));
+  return ((words[0]?.charAt(0) ?? "") + (words.length > 1 ? (words[words.length - 1]?.charAt(0) ?? "") : "")).toUpperCase() || "?";
+}
+
+function SignIn(props: { readonly presets?: Readonly<Record<string, string>>; readonly people?: Readonly<Record<string, string>> }) {
   const { token, signIn, me } = useRuntime();
   const [draft, setDraft] = useState("");
   const current = Object.entries(props.presets ?? {}).find(([, t]) => t === token)?.[0];
@@ -47,17 +72,18 @@ function SignIn(props: { readonly presets?: Readonly<Record<string, string>> }) 
     url.searchParams.delete("as");
     history.replaceState(history.state, "", url.pathname + url.search + url.hash);
   }, []); // Once, on arrival.
+  const who = me ? whoIs(current, me, props.people) : undefined;
   return (
     <div className="ts-signin">
       <span className="ts-me" data-signed-in={me ? "true" : "false"}>
-        {me ? (
+        {me && who ? (
           <>
             <span className="ts-avatar" aria-hidden="true">
-              {(current ?? me.subjectId).charAt(0).toUpperCase()}
+              {initials(who.name)}
             </span>
-            <span>
-              {current ? humanize(current) : me.subjectId}
-              <span className="ts-muted"> {me.roles.join(", ") || "no roles"}</span>
+            <span title={`${me.subjectId}${me.roles.length ? `, roles ${me.roles.join(", ")}` : ""}`}>
+              {who.name}
+              {who.role ? <span className="ts-muted"> · {who.role}</span> : null}
             </span>
           </>
         ) : (
@@ -67,8 +93,8 @@ function SignIn(props: { readonly presets?: Readonly<Record<string, string>> }) 
       {props.presets ? (
         <span className="ts-presets" role="group" aria-label="Sign in as">
           {Object.entries(props.presets).map(([name, t]) => (
-            <button key={name} type="button" className="ts-chip" aria-pressed={token === t} onClick={() => signIn(t)}>
-              {humanize(name)}
+            <button key={name} type="button" className="ts-chip" aria-pressed={token === t} title={props.people?.[name]} onClick={() => signIn(t)}>
+              {presetLabel(name)}
             </button>
           ))}
         </span>
@@ -154,7 +180,7 @@ export function AppShell(props: AppOptions & { readonly children?: ReactNode }) 
                     </PageLink>
                   ))}
                 </nav>
-                <SignIn {...(props.presets ? { presets: props.presets } : {})} />
+                <SignIn {...(props.presets ? { presets: props.presets } : {})} {...(props.people ? { people: props.people } : {})} />
               </header>
               <main className="ts-main">
                 <Current />

@@ -14,3 +14,11 @@ export interface RecallInTransitArgs {
   readonly shipments: readonly ({ readonly $id: string; readonly $type: "coldchain.Shipment"; readonly origin?: string; readonly destination?: string; readonly carrier?: string; readonly status?: "in-transit" | "delivered" | "held"; readonly lat?: number; readonly lon?: number; readonly departedAt?: string; readonly eta?: string; readonly $unavailable?: readonly ({ readonly path: string; readonly reason: "unavailable" | "timeout" | "refused-by-source"; readonly message: string })[] })[] | undefined;
 }
 export type RecallInTransit = (args: RecallInTransitArgs) => readonly (string)[] | undefined;
+
+/** `why#Why`: a component shown with these props; any of them may be unknown while data load or when withheld. */
+export interface WhyWhyProps {
+  readonly type: string | undefined;
+  readonly id: string | undefined;
+  readonly inspectors: string | undefined;
+}
+export type WhyWhy = ComponentType<WhyWhyProps>;

@@ -329,6 +329,29 @@
                 }
               }
             ]
+          },
+          {
+            "kind": "custom",
+            "id": "notice-why",
+            "title": "Why you see this",
+            "span": 12,
+            "component": "why#Why",
+            "props": {
+              "type": "coldchain.Recall",
+              "id": "$params.id",
+              "inspectors": "quality assurance and the compliance auditor"
+            },
+            "propTypes": {
+              "type": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "inspectors": {
+                "type": "string"
+              }
+            }
           }
         ]
       }
@@ -582,6 +605,59 @@
       ],
       "absentText": [
         "Stability testing"
+      ]
+    },
+    {
+      "id": "logistics-told-why-hazard-withheld",
+      "kind": "screen",
+      "as": "logistics",
+      "page": "Notice",
+      "params": {
+        "id": "RCL-26-0412"
+      },
+      "visible": [
+        "notice-why"
+      ],
+      "text": [
+        "Withheld from you",
+        "Its classification is above your clearance.",
+        "Where it came from"
+      ]
+    },
+    {
+      "id": "logistics-told-why-embargo-refused",
+      "kind": "screen",
+      "as": "logistics",
+      "page": "Notice",
+      "params": {
+        "id": "RCL-26-0388"
+      },
+      "visible": [
+        "notice-why"
+      ],
+      "text": [
+        "You may not read this recall.",
+        "need-to-know for quality assurance alone"
+      ]
+    },
+    {
+      "id": "qa-sees-audit-trail",
+      "kind": "screen",
+      "as": "qa",
+      "page": "Notice",
+      "params": {
+        "id": "RCL-26-0412"
+      },
+      "visible": [
+        "notice-why"
+      ],
+      "text": [
+        "Recent decisions",
+        "Allowed"
+      ],
+      "absentText": [
+        "Withheld from you",
+        "shown to an inspector"
       ]
     }
   ],

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
-import { QUESTIONS, SERVICES, STAGES, SURFACES, type ServiceKey, type SurfaceKey } from "./catalog.js";
+import { OPERATIONS, QUESTIONS, SERVICES, STAGES, SURFACES, type ServiceKey, type SurfaceKey } from "./catalog.js";
 import { DEFAULT_CONFIG, SAMPLE_CONFIGS, describeModels } from "./models.js";
 import { guidePage } from "./page.js";
 import { ROOT, coldChainModelConfig, type Stack } from "./stack.js";
@@ -167,7 +167,7 @@ export function startGuide(stack: Stack, port: number = SURFACES.guide.port, log
     for await (const c of req) chunks.push(c as Buffer);
     const body = chunks.length ? (JSON.parse(Buffer.concat(chunks).toString("utf8")) as Record<string, unknown>) : {};
     if (req.method === "GET" && url.pathname === "/") return send(res, 200, guidePage(), "text/html; charset=utf-8");
-    if (req.method === "GET" && url.pathname === "/api/catalog") return send(res, 200, { questions: QUESTIONS, stages: STAGES, surfaces: SURFACES, services: SERVICES });
+    if (req.method === "GET" && url.pathname === "/api/catalog") return send(res, 200, { questions: QUESTIONS, operations: OPERATIONS, stages: STAGES, surfaces: SURFACES, services: SERVICES });
     if (req.method === "GET" && url.pathname === "/api/status") return send(res, 200, await status(stack));
     if (req.method === "GET" && url.pathname === "/api/compare") {
       const key = url.searchParams.get("read") ?? "embargoed";

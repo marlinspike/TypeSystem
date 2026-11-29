@@ -63,6 +63,6 @@ describe("the recall response application", () => {
     const r = await verifyApp(APP);
     expect(r.diagnostics.filter((d) => d.severity === "error")).toEqual([]);
     expect(r.ok).toBe(true);
-    expect(r.checks).toHaveLength(22);
+    expect(r.checks).toHaveLength(25);
   }, 300_000);
 });
