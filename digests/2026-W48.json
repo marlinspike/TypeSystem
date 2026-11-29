@@ -1,0 +1,52 @@
+{
+  "project": "typesystem",
+  "week": "2026-W48",
+  "from": "2026-11-22T23:02:56.434Z",
+  "to": "2026-11-29T23:02:56.434Z",
+  "shipped": [],
+  "rejected": [],
+  "escalations": [
+    {
+      "id": "typesystem-update-2",
+      "title": "Update dependencies (2026-11-28)",
+      "question": "After a clean `npm ci`, `npm update` at the root fails deterministically in npm 10.9.9's arborist (`#loadPeerSet`, while building `node_modules/vitest`). The spec does not allow hand-editing or regenerating the lockfile to get around it.\n\nQuestion: should the factory try a narrower update, or wait for a newer npm? A narrower update could be `npm update --workspaces=false`, or `npm update` naming the transitive packages and leaving out the vitest peer set. A newer npm would have to be one where this arborist bug is fixed. Or should this scheduled update be skipped until `vitest` is next bumped?",
+      "resolved_minutes": null,
+      "resolution": null
+    }
+  ],
+  "dependencies": {
+    "merged": 0,
+    "escalated": 0,
+    "security": 0,
+    "security_hours": []
+  },
+  "promotions": [],
+  "cost": {
+    "week_usd": 0,
+    "previous_week_usd": 0,
+    "by_agent": {},
+    "by_model": {},
+    "subscription_week_usd": 0,
+    "value_ratio": null
+  },
+  "autonomy": {
+    "jobs_finished": 0,
+    "escalation_rate": null,
+    "average_rounds": null,
+    "reverts": 0,
+    "conflicts_resolved": 0,
+    "suggestion": null,
+    "first_round_rate": null,
+    "cost_per_job_usd": null
+  },
+  "learned": [],
+  "carried_over": [
+    {
+      "id": "typesystem-update-2",
+      "title": "Update dependencies (2026-11-28)",
+      "stage": "needs-human",
+      "waiting_on": "Reuben"
+    }
+  ],
+  "summary": "Nothing shipped for typesystem in week 2026-W48: no pull requests were merged or rejected, no dependencies or security updates merged, no promotions happened, and 0 jobs finished at a cost of $0 (previous week $0). One item needs Reuben: job typesystem-update-2 \"Update dependencies (2026-11-28)\" is waiting at stage needs-human, with the question of whether to try a narrower update, wait for a newer npm, or skip until vitest is next bumped. Unusually, after a clean `npm ci`, `npm update` at the root fails deterministically in npm 10.9.9's arborist (#loadPeerSet, building node_modules/vitest), the spec forbids hand-editing the lockfile, and the escalation is carried over unresolved."
+}
