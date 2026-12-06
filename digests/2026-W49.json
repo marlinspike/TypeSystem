@@ -1,0 +1,44 @@
+{
+  "project": "typesystem",
+  "week": "2026-W49",
+  "from": "2026-11-29T23:02:56.503Z",
+  "to": "2026-12-06T23:02:56.503Z",
+  "shipped": [],
+  "rejected": [],
+  "escalations": [],
+  "dependencies": {
+    "merged": 0,
+    "escalated": 0,
+    "security": 0,
+    "security_hours": []
+  },
+  "promotions": [],
+  "cost": {
+    "week_usd": 0,
+    "previous_week_usd": 0,
+    "by_agent": {},
+    "by_model": {},
+    "subscription_week_usd": 0,
+    "value_ratio": null
+  },
+  "autonomy": {
+    "jobs_finished": 0,
+    "escalation_rate": null,
+    "average_rounds": null,
+    "reverts": 0,
+    "conflicts_resolved": 0,
+    "suggestion": null,
+    "first_round_rate": null,
+    "cost_per_job_usd": null
+  },
+  "learned": [],
+  "carried_over": [
+    {
+      "id": "typesystem-update-2",
+      "title": "Update dependencies (2026-11-28)",
+      "stage": "needs-human",
+      "waiting_on": "Reuben"
+    }
+  ],
+  "summary": "Nothing shipped for typesystem in week 2026-W49, nothing was rejected, there were no escalations, no dependency merges or escalations and no promotions, and cost was $0 this week against $0 last week.\nOne job carried over, typesystem-update-2 \"Update dependencies (2026-11-28)\", which is at stage needs-human and is waiting on Reuben.\nUnusual: no jobs finished and no items were learned this week."
+}
